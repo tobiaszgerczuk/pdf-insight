@@ -1,6 +1,8 @@
 name = "pdf-insight-api"
 main = "worker/index.ts"
 compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
 
 [vars]
 # Comma-separated. Set the real Pages origin before deploying. Secrets are NOT stored here.
