@@ -17,5 +17,6 @@ export default tseslint.config(
       'no-console': 'error',
     },
   },
+  { files: ['worker/**/*.ts'], rules: { 'no-console': ['error', { allow: ['error'] }] } },
   prettier,
 )

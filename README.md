@@ -77,13 +77,13 @@ Skrypty: `npm run lint`, `npm run format:check`, `npm test`, `npm run typecheck`
 
 ## Zmienne środowiskowe
 
-| Zmienna           | Gdzie                         | Opis                                      |
-| ----------------- | ----------------------------- | ----------------------------------------- |
-| `VITE_API_URL`    | build frontendu (publiczna)   | adres Workera                             |
-| `VITE_BASE`       | build frontendu (opcjonalnie) | ścieżka bazowa, domyślnie `/pdf-insight/` |
-| `GEMINI_API_KEY`  | sekret Workera                | klucz API, nigdy we frontendzie           |
-| `GEMINI_MODEL`    | `wrangler.toml`               | domyślnie `gemini-2.5-flash`              |
-| `ALLOWED_ORIGINS` | `wrangler.toml`               | dozwolone domeny, po przecinku            |
+| Zmienna           | Gdzie                         | Opis                                                           |
+| ----------------- | ----------------------------- | -------------------------------------------------------------- |
+| `VITE_API_URL`    | build frontendu (publiczna)   | adres Workera                                                  |
+| `VITE_BASE`       | build frontendu (opcjonalnie) | ścieżka bazowa, domyślnie `/pdf-insight/`                      |
+| `GEMINI_API_KEY`  | sekret Workera                | klucz API, nigdy we frontendzie                                |
+| `GEMINI_MODELS`   | `wrangler.toml`               | modele po przecinku, próbowane po kolei (osobny limit każdego) |
+| `ALLOWED_ORIGINS` | `wrangler.toml`               | dozwolone domeny, po przecinku                                 |
 
 ## Znane ograniczenia
 

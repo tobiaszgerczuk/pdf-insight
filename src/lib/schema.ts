@@ -19,6 +19,14 @@ const documentSchema = z.object({
   date: isoDate.nullable(),
 })
 
+export const amountSchema = z.object({
+  value: z.number().finite(),
+  currency: z.string().regex(/^[A-Z]{3}$/, 'Kod waluty ISO 4217'),
+  context: z.string().min(1),
+})
+
+export const dateEntrySchema = z.object({ date: isoDate, context: z.string().min(1) })
+
 const resultFields = {
   summary: z.string().min(20).max(1500),
   keyPoints: z.array(z.string().min(1)).min(3).max(7),
@@ -26,14 +34,8 @@ const resultFields = {
     organizations: z.array(z.string().min(1)),
     people: z.array(z.string().min(1)),
   }),
-  amounts: z.array(
-    z.object({
-      value: z.number().finite(),
-      currency: z.string().regex(/^[A-Z]{3}$/, 'Kod waluty ISO 4217'),
-      context: z.string().min(1),
-    }),
-  ),
-  dates: z.array(z.object({ date: isoDate, context: z.string().min(1) })),
+  amounts: z.array(amountSchema),
+  dates: z.array(dateEntrySchema),
   keywords: z.array(z.string().min(1)),
 }
 
@@ -48,3 +50,29 @@ export const modelOutputSchema = z.object({
 
 export type Analysis = z.infer<typeof analysisSchema>
 export type ModelOutput = z.infer<typeof modelOutputSchema>
+
+const MAX_LIST_ITEMS = 25
+
+/**
+ * Removes single list items that break the schema (e.g. a percentage put into amounts) and trims
+ * keyPoints, so one bad item does not discard an otherwise correct answer. Nothing is repaired or
+ * guessed: invalid items are dropped. Everything else is still validated strictly afterwards.
+ */
+export function sanitizeModelOutput(raw: unknown): unknown {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return raw
+  const output: Record<string, unknown> = { ...raw }
+  if (Array.isArray(output['amounts'])) {
+    output['amounts'] = output['amounts']
+      .filter((item) => amountSchema.safeParse(item).success)
+      .slice(0, MAX_LIST_ITEMS)
+  }
+  if (Array.isArray(output['dates'])) {
+    output['dates'] = output['dates']
+      .filter((item) => dateEntrySchema.safeParse(item).success)
+      .slice(0, MAX_LIST_ITEMS)
+  }
+  if (Array.isArray(output['keyPoints']) && output['keyPoints'].length > 7) {
+    output['keyPoints'] = output['keyPoints'].slice(0, 7)
+  }
+  return output
+}

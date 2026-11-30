@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { analysisSchema, modelOutputSchema } from './schema'
+import { analysisSchema, modelOutputSchema, sanitizeModelOutput } from './schema'
 
 const valid = {
   document: {
@@ -67,5 +67,46 @@ describe('modelOutputSchema', () => {
     delete document['fileName']
     delete document['pages']
     expect(modelOutputSchema.safeParse({ ...valid, document }).success).toBe(true)
+  })
+})
+
+describe('sanitizeModelOutput', () => {
+  it('drops list items that are not valid amounts or dates', () => {
+    const cleaned = sanitizeModelOutput({
+      ...valid,
+      amounts: [
+        { value: 12500, currency: 'PLN', context: 'ok' },
+        { value: 99.5, currency: '%', context: 'dostępność' },
+        { value: 8, currency: 'h', context: 'czas' },
+      ],
+      dates: [
+        { date: '2026-10-01', context: 'ok' },
+        { date: 'wrzesień', context: 'zła' },
+      ],
+    }) as { amounts: unknown[]; dates: unknown[] }
+    expect(cleaned.amounts).toHaveLength(1)
+    expect(cleaned.dates).toHaveLength(1)
+  })
+
+  it('trims keyPoints to 7 but never repairs a missing section', () => {
+    const many = Array.from({ length: 9 }, (_, i) => `p${i}`)
+    const cleaned = sanitizeModelOutput({ ...valid, keyPoints: many }) as { keyPoints: string[] }
+    expect(cleaned.keyPoints).toHaveLength(7)
+    expect(modelOutputSchema.safeParse(sanitizeModelOutput({ summary: 'x' })).success).toBe(false)
+  })
+
+  it('caps amounts and dates at 25 items', () => {
+    const amounts = Array.from({ length: 40 }, (_, i) => ({
+      value: i,
+      currency: 'PLN',
+      context: 'x',
+    }))
+    const cleaned = sanitizeModelOutput({ ...valid, amounts }) as { amounts: unknown[] }
+    expect(cleaned.amounts).toHaveLength(25)
+  })
+
+  it('passes non-objects through untouched', () => {
+    expect(sanitizeModelOutput(null)).toBeNull()
+    expect(sanitizeModelOutput([1])).toEqual([1])
   })
 })

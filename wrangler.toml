@@ -7,7 +7,8 @@ preview_urls = false
 [vars]
 # Comma-separated. Set the real Pages origin before deploying. Secrets are NOT stored here.
 ALLOWED_ORIGINS = "https://tobiaszgerczuk.github.io,http://localhost:5173"
-GEMINI_MODEL = "gemini-2.5-flash"
+# Tried in order; each model has its own free daily quota, so 429 falls through to the next.
+GEMINI_MODELS = "gemini-3.5-flash-lite,gemini-2.5-flash,gemini-3-flash-preview"
 
 # Optional Workers Rate Limiting binding (the code falls back to an in-memory limiter without it).
 [[unsafe.bindings]]

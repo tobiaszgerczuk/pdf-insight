@@ -8,7 +8,8 @@ interface RateLimiter {
 
 interface Env {
   GEMINI_API_KEY: string
-  GEMINI_MODEL?: string
+  /** Comma-separated model names, tried in order (each model has its own free quota). */
+  GEMINI_MODELS?: string
   /** Comma-separated list of allowed browser origins, e.g. https://user.github.io */
   ALLOWED_ORIGINS: string
   RATE_LIMITER?: RateLimiter
@@ -99,11 +100,22 @@ export default {
       const result = await generateStructured(
         prompt,
         env.GEMINI_API_KEY,
-        env.GEMINI_MODEL ?? 'gemini-2.5-flash',
+        (env.GEMINI_MODELS ?? 'gemini-2.5-flash')
+          .split(',')
+          .map((m) => m.trim())
+          .filter(Boolean),
       )
       return json({ result }, 200, origin)
     } catch (error) {
       if (!(error instanceof UpstreamError)) throw error
+      if (error.status === 429) {
+        return fail(
+          'ai_rate_limited',
+          'Limit darmowego API AI został chwilowo wyczerpany. Spróbuj ponownie za minutę.',
+          429,
+          origin,
+        )
+      }
       return fail(
         'upstream_error',
         'Usługa AI zwróciła błąd lub niepoprawną odpowiedź. Spróbuj ponownie.',

@@ -23,7 +23,7 @@ RULES
 - summary: 3 to 5 sentences, in the language of the document, faithful to the content, neutral tone.
 - keyPoints: 3 to 7 short, concrete items (terms, deadlines, obligations, figures).
 - document.date: the date the document was issued or signed, otherwise null. Convert every date to YYYY-MM-DD; skip dates you cannot convert exactly.
-- amounts: numeric value without thousands separators (184500.00, not "184 500,00 zł"), ISO 4217 currency (zł -> PLN), context says what the amount is and whether it is net or gross. List the most important amounts (at most 25) and do not repeat the same amount with the same context.
+- amounts: ONLY monetary amounts that have a real currency. Never put percentages, hours, days, counts or units into amounts. Numeric value without thousands separators (184500.00, not "184 500,00 zł"), ISO 4217 currency (zł -> PLN), context says what the amount is and whether it is net or gross. List the most important amounts (at most 25) and do not repeat the same amount with the same context.
 - dates: dates stated in the document with their meaning (at most 25).
 - organizations and people: full names as written, without duplicates.
 - keywords: 3 to 10 topical keywords.`

@@ -110,6 +110,34 @@ describe('worker', () => {
     expect(String(init?.body)).toContain('<document>')
   })
 
+  it('falls back to the next model when the first one is out of quota', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('{}', { status: 429 }))
+      .mockResolvedValueOnce(geminiReply(modelJson))
+    vi.stubGlobal('fetch', fetchMock)
+    const response = await worker.fetch(post({ mode: 'analyze', text: 'x' }), {
+      ...env,
+      GEMINI_MODELS: 'model-a,model-b',
+    })
+    expect(response.status).toBe(200)
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][]
+    expect(calls[0]?.[0]).toContain('model-a')
+    expect(calls[1]?.[0]).toContain('model-b')
+  })
+
+  it('tells the user when every model is out of quota', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 429 })),
+    )
+    const response = await worker.fetch(post({ mode: 'analyze', text: 'x' }), {
+      ...env,
+      GEMINI_MODELS: 'model-a,model-b',
+    })
+    expect(response.status).toBe(429)
+  })
+
   it('limits requests per client', async () => {
     vi.stubGlobal(
       'fetch',
